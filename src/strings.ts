@@ -23,9 +23,9 @@ export const S = {
     titleA: 'Let the day ',
     titleEm: 'melt',
     titleB: ' away.',
-    explain: (minutes: number | null) =>
-      minutes
-        ? `A self-warming, single-use steam eye mask that stays gently warm for about ${minutes} minutes. Five scents.`
+    explain: (duration: string | null) =>
+      duration
+        ? `A self-warming, single-use steam eye mask that stays gently warm for approximately ${duration}. Five scents.`
         : 'A self-warming, single-use steam eye mask, in five scents.',
     cta: (price: string) => `Shop · from ${price}`,
     stage: 'The five-scent collection',
@@ -40,9 +40,17 @@ export const S = {
     ],
   },
   price: {
+    single: (price: string) => `Single mask · ${price}`,
+    exclusive: 'Christmas Exclusive',
+    masks: (count: number) => `${count} self-heating steam eye masks`,
+    calm: (per: string) => `Just ${per} per moment of calm.`,
+    save: (discount: number) => `SAVE ${discount}%`,
     boxLine: (masks: number, price: string, per: string) => `Box of ${masks} · ${price} (${per} per mask)`,
   },
   product: {
+    chooseOffer: 'Choose a pack',
+    single: 'Single mask',
+    box: 'Box of 5',
     chooseColor: 'Choose a scent',
     qty: 'Quantity',
     dec: 'Decrease quantity',
@@ -105,7 +113,7 @@ export const S = {
   },
   wa: {
     hello: (brand: string) => `Hello ${brand}! I'd like to order:`,
-    line: (qty: number, item: string, masks: number, price: string) => `• ${qty} × ${item} (box of ${masks}) — ${price}`,
+    orderLine: (qty: number, item: string, pack: string, price: string) => `- ${qty} x ${item} (${pack}) - ${price}`,
     subtotal: 'Subtotal',
     delivery: 'Delivery',
     deliveryChat: 'to confirm',
@@ -120,12 +128,15 @@ export const S = {
   faq: {
     title: 'Questions',
     inBox: { q: "What's in the box?", a: (n: number) => `Each box holds ${n} single-use steam eye masks, all in one scent.` },
-    warmth: { q: 'How long does the warmth last?', a: (m: number) => `Each mask stays gently warm for about ${m} minutes.` },
+    warmthDuration: { q: 'How long does the warmth last?', a: (duration: string) => `Each mask stays gently warm for approximately ${duration}.` },
     pick: {
       q: 'Which scent should I pick?',
-      a: (list: string) => (list ? `Each color is its own scent: ${list}. Pick the one that feels like your kind of calm.` : 'Each color is its own scent. Pick the one that feels like your kind of calm.'),
+      a: (list: string) => (list ? `Available scents: ${list}. Pick the one that feels like your kind of calm.` : 'Choose the scent that feels like your kind of calm.'),
     },
     delivery: { q: 'Where do you deliver, and how much is it?', a: (list: string, free: string) => `${list}.${free ? ' ' + free : ''}`, free: (t: string) => `Delivery is free on orders of ${t} or more.` },
+    deliveryPending: 'Delivery areas, fees, and estimated delivery time are confirmed on WhatsApp before the order is accepted.',
     pay: { q: 'How do I pay?', a: (list: string) => `Place your order on WhatsApp and pay by ${list}.` },
+    payPending: { q: 'How do I pay?', a: 'Payment options are confirmed on WhatsApp before the order is accepted.' },
+    precautions: { q: 'Are there any precautions?', a: (notes: string[]) => notes.join(' ') },
   },
 }

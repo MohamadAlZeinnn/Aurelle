@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BOX, BRAND, MAX_QTY, STORE, VARIANTS, WHATSAPP_DIGITS, boxLine, fmt } from './data'
+import { BRAND, MAX_QTY, SINGLE, STORE, VARIANTS, WHATSAPP_DIGITS, boxLine, offerFor, parseBagKey, fmt } from './data'
 import type { Bag } from './data'
 import { Package } from './Package'
 import { formatLb, parseLbMobile } from './phone'
@@ -40,9 +40,13 @@ export function BagDrawer({ open, onClose, bag, setBag }: Props) {
   const orderBtnRef = useRef<HTMLButtonElement>(null)
   const uid = useId()
 
-  const lines = VARIANTS.filter((v) => (bag[v.id] ?? 0) > 0)
-  const items = lines.reduce((t, v) => t + bag[v.id], 0)
-  const subtotal = items * BOX.price
+  const lines = Object.entries(bag).map(([key, quantity]) => {
+    const parsed = parseBagKey(key)
+    const variant = VARIANTS.find((v) => v.id === parsed.variantId)
+    return variant ? { ...variant, id: key, offer: offerFor(parsed.offerId), quantity } : null
+  }).filter((line): line is (typeof VARIANTS)[number] & { offer: ReturnType<typeof offerFor>; quantity: number } => !!line && line.quantity > 0)
+  const items = lines.reduce((t, line) => t + line.quantity, 0)
+  const subtotal = lines.reduce((t, line) => t + line.quantity * line.offer.price, 0)
   const area = STORE.deliveryAreas.find((a) => a.name === d.area)
   const free = STORE.freeDeliveryThreshold != null && subtotal >= STORE.freeDeliveryThreshold
   const fee = area ? (free ? 0 : area.fee) : null
@@ -63,7 +67,7 @@ export function BagDrawer({ open, onClose, bag, setBag }: Props) {
 
   const message = () => [
     S.wa.hello(BRAND),
-    ...lines.map((v) => S.wa.line(bag[v.id], `${S.productName}, ${v.name}`, BOX.masks, fmt(bag[v.id] * BOX.price))),
+    ...lines.map((line) => S.wa.orderLine(line.quantity, `${S.productName}, ${line.name}`, line.offer.id === SINGLE.id ? S.product.single : S.product.box, fmt(line.quantity * line.offer.price))),
     '',
     `${S.wa.subtotal}: ${fmt(subtotal)}`,
     `${S.wa.delivery}${area ? ` (${area.name})` : ''}: ${fee == null ? S.wa.deliveryChat : fee === 0 ? S.wa.free : fmt(fee)}`,
@@ -170,7 +174,7 @@ export function BagDrawer({ open, onClose, bag, setBag }: Props) {
                     <div><Package color={v.color} /></div>
                     <div>
                       {S.productName} · {v.name}
-                      <small>{boxLine()}</small>
+                      <small>{v.offer.id === SINGLE.id ? S.price.single(fmt(SINGLE.price)) : boxLine()}</small>
                       <div className="qty" role="group" aria-label={S.bag.qtyFor(v.name)}>
                         <button type="button" aria-label={bag[v.id] === 1 ? S.bag.remove(v.name) : S.bag.dec(v.name)} onClick={() => setQty(v.id, bag[v.id] - 1)}>−</button>
                         <output aria-live="polite">{bag[v.id]}</output>
@@ -178,7 +182,7 @@ export function BagDrawer({ open, onClose, bag, setBag }: Props) {
                       </div>
                     </div>
                     <div className="it-end">
-                      <span className="lt">{fmt(bag[v.id] * BOX.price)}</span>
+                      <span className="lt">{fmt(bag[v.id] * v.offer.price)}</span>
                       <button type="button" className="rm" aria-label={S.bag.remove(v.name)} onClick={() => setQty(v.id, 0)}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5.5M14 11v5.5" /></svg>
                       </button>

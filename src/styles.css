@@ -550,7 +550,7 @@ section {
 }
 .showcase .big {
   position: relative;
-  width: 58%;
+  width: 72%;
   transition:
     opacity 0.25s,
     transform 0.25s;
@@ -563,6 +563,13 @@ section {
   width: 100%;
   height: auto;
   display: block;
+  filter: drop-shadow(0 24px 18px rgba(37, 37, 31, 0.18));
+}
+.showcase .big img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
   filter: drop-shadow(0 24px 18px rgba(37, 37, 31, 0.18));
 }
 .buy h2 {
@@ -656,6 +663,79 @@ section {
 .price {
   font: 300 32px var(--serif);
   margin-top: 8px;
+}
+.promo-price {
+  margin-top: 18px;
+  padding: 18px 20px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  animation: promo-enter 0.45s ease both;
+}
+.promo-exclusive {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px 7px 9px;
+  border: 1px solid rgba(143, 63, 72, 0.28);
+  border-radius: 999px;
+  background: #f4e6e3;
+  color: #8f3f48;
+  box-shadow: 0 3px 10px rgba(143, 63, 72, 0.08);
+  font: 500 10px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.promo-exclusive::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b54d58;
+  content: '';
+}
+.promo-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+.promo-current {
+  font: 300 clamp(42px, 5vw, 58px) var(--serif);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.promo-original {
+  color: var(--mute);
+  font: 400 15px var(--sans);
+}
+.promo-save {
+  margin-left: auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  color: var(--ink);
+  font: 500 11px var(--sans);
+  letter-spacing: 0.11em;
+}
+.promo-info {
+  margin: 12px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+.promo-calm {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+@keyframes promo-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 520px) {
+  .promo-save { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-price { animation: none; }
 }
 .qty {
   display: inline-flex;

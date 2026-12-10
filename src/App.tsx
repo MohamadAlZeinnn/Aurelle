@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnnounceBar } from './AnnounceBar'
 import { BagDrawer } from './BagDrawer'
-import { MAX_QTY, VARIANTS } from './data'
+import { MAX_QTY, VARIANTS, bagKey, parseBagKey } from './data'
 import type { Bag } from './data'
 import { FaqSection } from './FaqSection'
 import { HeroSection } from './HeroSection'
@@ -16,9 +16,12 @@ function loadBag(): Bag {
     const raw: unknown = JSON.parse(localStorage.getItem('bag') || '{}')
     const out: Bag = {}
     if (raw && typeof raw === 'object') {
-      for (const v of VARIANTS) {
-        const q = (raw as Record<string, unknown>)[v.id]
-        if (typeof q === 'number' && q > 0) out[v.id] = Math.min(MAX_QTY, Math.floor(q))
+      for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+        if (typeof value !== 'number' || value <= 0) continue
+        const parsed = parseBagKey(key)
+        if (!VARIANTS.some((v) => v.id === parsed.variantId)) continue
+        const nextKey = bagKey(parsed.variantId, parsed.offerId)
+        out[nextKey] = Math.min(MAX_QTY, (out[nextKey] ?? 0) + Math.floor(value))
       }
     }
     return out
@@ -37,8 +40,9 @@ export default function App() {
   const closeBag = useCallback(() => setBagOpen(false), [])
   const count = Object.values(bag).reduce((a, b) => a + b, 0)
 
-  const add = (id: string, qty: number) => {
-    setBag({ ...bag, [id]: Math.min(MAX_QTY, (bag[id] ?? 0) + qty) })
+  const add = (id: string, qty: number, offerId: 'single' | 'box') => {
+    const key = bagKey(id, offerId)
+    setBag({ ...bag, [key]: Math.min(MAX_QTY, (bag[key] ?? 0) + qty) })
     setBagOpen(true)
   }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { CSSProperties } from 'react'
-import { BOX, STORE, VARIANTS, fmt } from './data'
+import { SINGLE, STORE, VARIANTS, fmt } from './data'
 import { S } from './strings'
 import { Package, Sprig } from './Package'
 
@@ -43,8 +43,8 @@ export function HeroSection() {
       <div className="wrap">
         <p className="eyebrow rise" style={{ animationDelay: '.05s' }}>{S.hero.eyebrow}</p>
         <h1 className="rise" style={{ animationDelay: '.15s' }}>{S.hero.titleA}<em>{S.hero.titleEm}</em>{S.hero.titleB}</h1>
-        <p className="lead rise" style={{ animationDelay: '.25s' }}>{S.hero.explain(STORE.warmingMinutes)}</p>
-        <a className="btn rise" style={{ animationDelay: '.35s' }} href="#collection">{S.hero.cta(fmt(BOX.price))}</a>
+        <p className="lead rise" style={{ animationDelay: '.25s' }}>{S.hero.explain(STORE.warmingDuration)}</p>
+        <a className="btn rise" style={{ animationDelay: '.35s' }} href="#collection">{S.hero.cta(fmt(SINGLE.price))}</a>
         <div className="stage" aria-label={S.hero.stage}>
           <div className="oval" />
           {HERO.map((h) => (
